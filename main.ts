@@ -13,9 +13,21 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const ROAST =
   "My AI summarised 400 unread emails into one email I still won't open.";
 
-if (ROAST.length < 1 || ROAST.length > 160 || !ROAST.trim()) {
-  throw new Error(`roast line must be 1-160 non-blank characters, got ${ROAST.length}`);
+// Validate the roast line before it is written: it must be non-empty,
+// non-blank, and within the gate's 1-160 character limit.
+function validate(line: string): void {
+  if (!line.trim()) {
+    throw new Error("roast line must not be empty or only whitespace");
+  }
+  if (line.length < 1 || line.length > 160) {
+    throw new Error(`roast line must be 1-160 characters, got ${line.length}`);
+  }
+  if (/[\r\n]/.test(line)) {
+    throw new Error("roast line must be a single line (no newline characters)");
+  }
 }
+
+validate(ROAST);
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ROAST + "\n", "utf8");
